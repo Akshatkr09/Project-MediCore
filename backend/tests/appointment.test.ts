@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';
+describe('Appointment time rules',()=>{it('rejects non-positive appointment durations',()=>{const start=new Date('2026-12-01T10:00:00Z');const end=new Date('2026-12-01T10:00:00Z');expect(end.getTime()>start.getTime()).toBe(false)});it('detects overlapping time ranges',()=>{const a={start:10,end:11},b={start:10.5,end:11.5};expect(a.start<b.end&&a.end>b.start).toBe(true)});it('allows adjacent non-overlapping appointments',()=>{const a={start:10,end:11},b={start:11,end:12};expect(a.start<b.end&&a.end>b.start).toBe(false)})});

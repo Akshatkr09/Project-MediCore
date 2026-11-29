@@ -1,0 +1,5 @@
+import { Router } from 'express'; import bcrypt from 'bcryptjs'; import { z } from 'zod'; import { prisma } from '../utils/prisma.js'; import { signToken, authenticate } from '../middleware/auth.js';
+export const authRouter=Router();
+const loginSchema=z.object({email:z.string().email(),password:z.string().min(8)});
+authRouter.post('/login',async(req,res,next)=>{try{const input=loginSchema.parse(req.body);const user=await prisma.user.findUnique({where:{email:input.email.toLowerCase()},include:{patient:true,doctor:true}});if(!user||!user.active||!(await bcrypt.compare(input.password,user.passwordHash)))return res.status(401).json({error:{code:'INVALID_CREDENTIALS',message:'Email or password is incorrect'}});await prisma.auditLog.create({data:{actorId:user.id,action:'AUTH_LOGIN',resource:'User',resourceId:user.id,ipAddress:req.ip}});res.json({token:signToken({id:user.id,role:user.role as any}),user:{id:user.id,name:user.name,email:user.email,role:user.role}})}catch(e){next(e)}});
+authRouter.get('/me',authenticate,(req,res)=>res.json({user:req.user}));
