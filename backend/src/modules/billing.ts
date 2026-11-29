@@ -36,7 +36,7 @@ billingRouter.post('/',allow(...financeRoles),async(req,res,next)=>{
 
 billingRouter.patch('/:id/pay',allow(...financeRoles),async(req,res,next)=>{
  try{
-  const current=await prisma.invoice.findUnique({where:{id:req.params.id}});
+  const current=await prisma.invoice.findUnique({where:{id:String(req.params.id)}});
   if(!current)return res.status(404).json({error:{code:'INVOICE_NOT_FOUND',message:'Invoice not found'}});
   if(current.status==='PAID')return res.status(409).json({error:{code:'ALREADY_PAID',message:'Invoice is already paid'}});
   const data=await prisma.$transaction(async(tx)=>{

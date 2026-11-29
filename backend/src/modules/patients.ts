@@ -49,7 +49,7 @@ patientsRouter.get(
 
 patientsRouter.get('/:id', async (req, res, next) => {
   try {
-    const patient = await prisma.patient.findUnique({ where: { id: req.params.id } });
+    const patient = await prisma.patient.findUnique({ where: { id: String(req.params.id) } });
     if (!patient) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found' } });
 
     const isStaff = (STAFF_ROLES as readonly string[]).includes(req.user!.role);
@@ -80,11 +80,11 @@ patientsRouter.post('/', allow('HOSPITAL_ADMIN', 'RECEPTIONIST'), async (req, re
 patientsRouter.patch('/:id', allow(...EDIT_ROLES), async (req, res, next) => {
   try {
     const changes = editablePatientSchema.parse(req.body);
-    const existing = await prisma.patient.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.patient.findUnique({ where: { id: String(req.params.id) }, select: { id: true } });
     if (!existing) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found' } });
 
     const data = { ...changes, ...(changes.email === '' ? { email: null } : {}) };
-    const patient = await prisma.patient.update({ where: { id: req.params.id }, data });
+    const patient = await prisma.patient.update({ where: { id: String(req.params.id) }, data });
     await prisma.auditLog.create({
       data: { actorId: req.user!.id, action: 'PATIENT_UPDATE', resource: 'Patient', resourceId: patient.id, ipAddress: req.ip },
     });
